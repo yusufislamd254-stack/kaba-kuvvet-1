@@ -3,7 +3,8 @@ name: Kaba Kuvvet 1 APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -23,13 +24,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK lisanslarini kabul et
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: SDK lisanslarini kabul et
         shell: bash
         run: |
-          set -o pipefail
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          printf 'y\ny\ny\ny\ny\ny\ny\ny\n' | "$SDKMANAGER" --licenses
 
-      - name: Android SDK paketlerini kur
+      - name: Android paketlerini kur
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-35" \
@@ -48,3 +52,4 @@ jobs:
         with:
           name: Kaba-Kuvvet-1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
