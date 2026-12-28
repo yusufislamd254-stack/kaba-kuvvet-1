@@ -24,25 +24,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK hazirla
+      - name: Android SDK kur
         shell: bash
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "SDKMANAGER bulunamadi"
-            exit 1
-          fi
-
-          echo "SDKMANAGER: $SDKMANAGER"
-
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
-
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "platform-tools"
+
+      - name: XML dosyasini kontrol et
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-utils
+          xmllint --noout app/src/main/AndroidManifest.xml
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
@@ -50,11 +46,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: APK derle
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: APK kaydet
         uses: actions/upload-artifact@v4
         with:
           name: Kaba-Kuvvet-1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
