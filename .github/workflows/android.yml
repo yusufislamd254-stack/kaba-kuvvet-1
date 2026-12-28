@@ -24,20 +24,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
-
-      - name: SDK lisanslarini kabul et
+      - name: Android SDK hazirla
         shell: bash
         run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          printf 'y\ny\ny\ny\ny\ny\ny\ny\n' | "$SDKMANAGER" --licenses
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)
 
-      - name: Android paketlerini kur
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+          if [ -z "$SDKMANAGER" ]; then
+            echo "SDKMANAGER bulunamadi"
+            exit 1
+          fi
+
+          echo "SDKMANAGER: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
             "platforms;android-35" \
-            "build-tools;35.0.0"
+            "build-tools;35.0.0" \
+            "platform-tools"
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
